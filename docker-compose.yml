@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: cyro
+      POSTGRES_USER: cyro
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change-this-db-password}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cyro -d cyro"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  ollama:
+    image: ollama/ollama:latest
+    volumes: [ollama:/root/.ollama]
+    ports: ["127.0.0.1:11434:11434"]
+    restart: unless-stopped
+  api:
+    build: ./api
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://cyro:${DB_PASSWORD:-change-this-db-password}@db:5432/cyro
+      OLLAMA_BASE_URL: http://ollama:11434
+    ports: ["8000:8000"]
+    depends_on:
+      db: {condition: service_healthy}
+      ollama: {condition: service_started}
+    restart: unless-stopped
+  mcp:
+    build: ./api
+    command: ["python", "-m", "app.mcp_server"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://cyro:${DB_PASSWORD:-change-this-db-password}@db:5432/cyro
+      OLLAMA_BASE_URL: http://ollama:11434
+    depends_on:
+      db: {condition: service_healthy}
+      api: {condition: service_started}
+      ollama: {condition: service_started}
+    ports: ["127.0.0.1:8001:8001"]
+    restart: unless-stopped
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    ports: ["127.0.0.1:5678:5678"]
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:-replace-this-key}
+      GENERIC_TIMEZONE: Asia/Kolkata
+      CYRO_API_URL: ${CYRO_API_URL:-http://api:8000}
+      CYRO_API_TOKEN: ${CYRO_API_TOKEN:-}
+    volumes: [n8n_data:/home/node/.n8n]
+    depends_on:
+      api: {condition: service_started}
+    restart: unless-stopped
+volumes:
+  pgdata:
+  ollama:
+  n8n_data:

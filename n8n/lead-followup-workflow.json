@@ -1,0 +1,75 @@
+{
+  "name": "CYRO-AI Lead Follow-up Draft - Approval First",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "cyro-lead-followup",
+        "responseMode": "lastNode"
+      },
+      "id": "w1",
+      "name": "Lead Follow-up Request",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{$env.CYRO_API_URL + '/leads/' + $json.body.lead_id + '/draft-outreach'}}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{$env.CYRO_API_TOKEN}}"
+            }
+          ]
+        }
+      },
+      "id": "w2",
+      "name": "Draft Outreach",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{json:{status:'DRAFT_READY_FOR_HUMAN_REVIEW',lead_id:$('Lead Follow-up Request').item.json.body.lead_id,draft:$json.draft,approval_required:true}}];"
+      },
+      "id": "w3",
+      "name": "Approval Gate",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [780, 300]
+    }
+  ],
+  "connections": {
+    "Lead Follow-up Request": {
+      "main": [
+        [
+          {
+            "node": "Draft Outreach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Draft Outreach": {
+      "main": [
+        [
+          {
+            "node": "Approval Gate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

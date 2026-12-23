@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CYRO-AI | Cyrotics</title>
+<style>
+:root{font-family:Inter,system-ui,Arial;color:#17212b;background:#f4f7fa}
+body{margin:0}
+header{background:#12384b;color:white;padding:22px 5vw;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{margin:0;font-size:25px}
+header p{margin:5px 0 0;color:#c5d7df}
+.health-pill{background:#1f4e64;color:#e4f1f6;border-radius:999px;padding:6px 12px;font-size:12px;font-weight:600}
+.health-pill.warn{background:#8a4f00;color:#fff4e0}
+.wrap{max-width:1100px;margin:26px auto;padding:0 18px}
+.panel{background:white;border:1px solid #dce5eb;border-radius:14px;padding:20px;margin:16px 0;box-shadow:0 2px 8px #18394b0b}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1;min-width:180px}
+input,select,textarea,button{font:inherit;padding:11px;border:1px solid #cbd6de;border-radius:8px;width:100%;box-sizing:border-box}
+textarea{min-height:75px}
+button{background:#14536d;color:white;border:0;cursor:pointer;font-weight:650}
+button.secondary{background:#e8f0f4;color:#12384b}
+button:disabled{opacity:.5}
+.muted{color:#60727d;font-size:13px}
+.hidden{display:none}
+.item{border-top:1px solid #e6edf1;padding:13px 0}
+.pill{display:inline-block;background:#e8f2f5;border-radius:30px;padding:3px 9px;font-size:12px;margin-left:5px}
+.draft{white-space:pre-wrap;background:#f4f7fa;padding:12px;border-radius:8px;margin-top:8px;overflow-x:auto;font-size:13px}
+.status{margin-top:8px;color:#0b7053}
+.error{margin-top:8px;color:#a4262c}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>CYRO-AI</h1>
+    <p>Cyrotics Intelligent Business Operating Agent · Sales &amp; Project Workspace</p>
+  </div>
+  <div id="healthPill" class="health-pill">Checking health…</div>
+</header>
+<main class="wrap">
+  <section class="panel" id="login">
+    <h2>Employee sign in</h2>
+    <div class="row">
+      <input id="username" placeholder="Username" value="admin" autocomplete="username">
+      <input id="password" placeholder="Password" type="password" autocomplete="current-password">
+    </div>
+    <p><button id="loginBtn" type="button">Sign in</button></p>
+    <div id="loginmsg" class="muted">Use the administrator credentials configured in your environment variables.</div>
+  </section>
+
+  <div id="app" class="hidden">
+    <section class="panel">
+      <div class="row" style="align-items:center">
+        <div>
+          <h2 style="margin:0">Sales workspace</h2>
+          <div class="muted" id="who"></div>
+        </div>
+        <div style="text-align:right">
+          <button id="logoutBtn" class="secondary" style="max-width:130px" type="button">Sign out</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Add a prospect</h2>
+      <div class="row">
+        <input id="company" placeholder="Company name *">
+        <input id="contact" placeholder="Contact person (optional)">
+        <input id="email" placeholder="Business email (optional)">
+      </div>
+      <div class="row" style="margin-top:10px">
+        <select id="sector">
+          <option>Airport / Aviation</option>
+          <option>Data Centre</option>
+          <option>Manufacturing / Automotive</option>
+          <option>Government / PSU</option>
+          <option>Healthcare</option>
+          <option>Education</option>
+          <option>Defence / Critical Infrastructure</option>
+          <option>Renewable Energy</option>
+          <option>Smart Buildings</option>
+          <option>Other</option>
+        </select>
+        <input id="location" placeholder="City / project location">
+        <input id="value" type="number" min="0" placeholder="Estimated value (INR)">
+      </div>
+      <p><textarea id="services" placeholder="Potential project / services (networking, IT-OT, cybersecurity, ELV, data centre...)"></textarea></p>
+      <p><textarea id="notes" placeholder="Source URL, discovery date, evidence, project stage and verification notes"></textarea></p>
+      <button id="addLeadBtn" type="button">Save prospect</button>
+      <div id="addmsg" class="status"></div>
+    </section>
+
+    <section class="panel">
+      <div class="row" style="align-items:center">
+        <div>
+          <h2 style="margin:0">Lead pipeline</h2>
+          <div class="muted">Score (weighted rubric) and draft outreach with approval gate.</div>
+        </div>
+        <div><button id="refreshLeadsBtn" class="secondary" type="button">Refresh leads</button></div>
+      </div>
+      <div id="leads"></div>
+    </section>
+
+    <section class="panel">
+      <h2>Project onboarding</h2>
+      <div class="row">
+        <input id="pname" placeholder="Project name *">
+        <input id="customer" placeholder="Customer *">
+        <input id="plocation" placeholder="Location">
+      </div>
+      <div class="row" style="margin-top:10px">
+        <select id="psector">
+          <option>Airport / Aviation</option>
+          <option>Data Centre</option>
+          <option>Manufacturing / Automotive</option>
+          <option>Government / PSU</option>
+          <option>Healthcare</option>
+          <option>Education</option>
+          <option>Defence / Critical Infrastructure</option>
+          <option>Renewable Energy</option>
+          <option>Smart Buildings</option>
+          <option>Other</option>
+        </select>
+        <input id="pvalue" type="number" min="0" placeholder="Contract value (INR)">
+      </div>
+      <p><textarea id="scope" placeholder="Scope, PO details, milestones and key requirements"></textarea></p>
+      <button id="onboardBtn" type="button">Generate onboarding checklist</button>
+      <div id="onboardmsg" class="status"></div>
+      <div id="onboardresult" class="draft hidden"></div>
+    </section>
+
+    <section class="panel">
+      <div class="row" style="align-items:center">
+        <div>
+          <h2 style="margin:0">Saved projects</h2>
+          <div class="muted">Open previously generated onboarding checklists.</div>
+        </div>
+        <div><button id="refreshProjectsBtn" class="secondary" type="button">Refresh projects</button></div>
+      </div>
+      <div id="projects"></div>
+    </section>
+  </div>
+</main>
+<script>
+const STAGES = [
+  'New','Researching','Qualified','Contacted','Meeting',
+  'RFQ Received','Proposal Submitted','Negotiation','Won','Lost','On Hold'
+];
+const $ = id => document.getElementById(id);
+let token = localStorage.getItem('cyro_token') || '';
+
+function auth() {
+  return { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' };
+}
+
+async function parseBody(response) {
+  const ct = (response.headers.get('content-type') || '').toLowerCase();
+  if (ct.includes('application/json')) {
+    return await response.json();
+  }
+  const text = await response.text();
+  return { detail: text || ('HTTP ' + response.status) };
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+async function checkHealth() {
+  const pill = $('healthPill');
+  try {
+    const r = await fetch('/health');
+    const d = await parseBody(r);
+    if (!r.ok) throw new Error(d.detail || 'API error');
+    const aiOk = d.ollama && d.ollama.available;
+    pill.textContent = aiOk
+      ? 'API OK · AI Online (' + (d.ollama.model_configured || 'Ollama') + ')'
+      : 'API OK · AI Offline';
+    pill.classList.toggle('warn', !aiOk);
+  } catch (e) {
+    pill.textContent = 'API Unreachable';
+    pill.classList.add('warn');
+  }
+}
+
+async function req(path, opts = {}) {
+  const r = await fetch(path, {
+    ...opts,
+    headers: { ...auth(), ...(opts.headers || {}) }
+  });
+  const d = await parseBody(r);
+  if (r.status === 401) {
+    logout();
+    throw new Error('Please sign in again');
+  }
+  if (!r.ok) {
+    const msg = Array.isArray(d.detail)
+      ? d.detail.map(x => (x.loc ? x.loc.join('.') + ': ' : '') + x.msg).join('; ')
+      : (d.detail || 'Request failed');
+    throw new Error(msg);
+  }
+  return d;
+}
+
+async function login() {
+  const msg = $('loginmsg');
+  msg.className = 'muted';
+  msg.textContent = 'Signing in…';
+  try {
+    const r = await fetch('/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: $('username').value, password: $('password').value })
+    });
+    const d = await parseBody(r);
+    if (!r.ok) {
+      msg.className = 'error';
+      msg.textContent = d.detail || 'Login failed';
+      return;
+    }
+    token = d.access_token;
+    localStorage.setItem('cyro_token', token);
+    showApp(d.user);
+  } catch (e) {
+    msg.className = 'error';
+    msg.textContent = e.message;
+  }
+}
+
+function showApp(user) {
+  $('login').classList.add('hidden');
+  $('app').classList.remove('hidden');
+  $('who').textContent = user.username + ' · ' + user.role;
+  loadLeads();
+  loadProjects();
+}
+
+function logout() {
+  token = '';
+  localStorage.removeItem('cyro_token');
+  location.reload();
+}
+
+async function addLead() {
+  const msg = $('addmsg');
+  const companyVal = $('company').value.trim();
+  if (!companyVal) {
+    msg.className = 'error';
+    msg.textContent = 'Company name is required.';
+    return;
+  }
+  msg.className = 'status';
+  msg.textContent = 'Saving…';
+  try {
+    const d = await req('/leads', {
+      method: 'POST',
+      body: JSON.stringify({
+        company: companyVal,
+        contact_name: $('contact').value.trim() || null,
+        email: $('email').value.trim() || null,
+        sector: $('sector').value,
+        location: $('location').value.trim() || null,
+        estimated_value_inr: $('value').value ? Number($('value').value) : null,
+        service_interest: $('services').value.trim(),
+        notes: $('notes').value.trim(),
+        source: 'Dashboard'
+      })
+    });
+    msg.textContent = 'Saved lead #' + d.id;
+    $('company').value = '';
+    $('contact').value = '';
+    $('email').value = '';
+    $('location').value = '';
+    $('value').value = '';
+    $('services').value = '';
+    $('notes').value = '';
+    loadLeads();
+  } catch (e) {
+    msg.className = 'error';
+    msg.textContent = e.message;
+  }
+}
+
+async function loadLeads() {
+  const container = $('leads');
+  try {
+    const rows = await req('/leads');
+    if (!rows.length) {
+      container.innerHTML = '<p class="muted">No leads yet. Add your first prospect above.</p>';
+      return;
+    }
+    container.innerHTML = rows.map(x => {
+      const stageOpts = STAGES.map(s =>
+        `<option value="${esc(s)}"${s === x.stage ? ' selected' : ''}>${esc(s)}</option>`
+      ).join('');
+      const valueText = x.estimated_value_inr != null ? ' · INR ' + Number(x.estimated_value_inr).toLocaleString('en-IN') : '';
+      return `<div class="item">
+        <b>${esc(x.company)}</b>
+        <span class="pill">${esc(x.stage)}</span>
+        <span class="pill">Score ${x.score || '—'}</span>
+        <div class="muted">${esc(x.sector)} · ${esc(x.location || 'Location not set')}${valueText} · ${esc(x.service_interest || 'No service details')}</div>
+        <div class="row" style="margin-top:9px">
+          <select onchange="updateStage(${x.id}, this.value)">${stageOpts}</select>
+          <button class="secondary" type="button" onclick="scoreLead(${x.id})">AI score</button>
+          <button class="secondary" type="button" onclick="draftLead(${x.id})">Draft outreach</button>
+        </div>
+        <div id="result${x.id}"></div>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    container.innerHTML = '<p class="error">' + esc(e.message) + '</p>';
+  }
+}
+
+async function updateStage(id, stage) {
+  const el = $('result' + id);
+  try {
+    await req('/leads/' + id, { method: 'PATCH', body: JSON.stringify({ stage }) });
+    loadLeads();
+  } catch (e) {
+    if (el) el.innerHTML = '<p class="error">' + esc(e.message) + '</p>';
+  }
+}
+
+async function scoreLead(id) {
+  const el = $('result' + id);
+  el.textContent = 'Scoring…';
+  try {
+    const d = await req('/leads/' + id + '/score', { method: 'POST' });
+    el.innerHTML = '<div class="draft">' + esc(JSON.stringify(d.analysis, null, 2)) + '</div>';
+    loadLeads();
+  } catch (e) {
+    el.innerHTML = '<p class="error">' + esc(e.message) + '</p>';
+  }
+}
+
+async function draftLead(id) {
+  const el = $('result' + id);
+  el.textContent = 'Preparing draft…';
+  try {
+    const d = await req('/leads/' + id + '/draft-outreach', { method: 'POST' });
+    el.innerHTML = '<div class="draft">' + esc(d.draft) + '</div><p class="muted">Draft only. Human review and approval required before sending.</p>';
+  } catch (e) {
+    el.innerHTML = '<p class="error">' + esc(e.message) + '</p>';
+  }
+}
+
+async function onboard() {
+  const msg = $('onboardmsg');
+  const out = $('onboardresult');
+  const name = $('pname').value.trim();
+  const customer = $('customer').value.trim();
+  if (!name || !customer) {
+    msg.className = 'error';
+    msg.textContent = 'Project name and customer are required.';
+    return;
+  }
+  msg.className = 'status';
+  msg.textContent = 'Generating checklist…';
+  out.classList.add('hidden');
+  try {
+    const d = await req('/projects/onboard', {
+      method: 'POST',
+      body: JSON.stringify({
+        name,
+        customer,
+        sector: $('psector').value,
+        location: $('plocation').value.trim() || null,
+        scope: $('scope').value.trim(),
+        contract_value_inr: $('pvalue').value ? Number($('pvalue').value) : null
+      })
+    });
+    msg.textContent = 'Saved project #' + d.project_id;
+    out.textContent = d.onboarding_checklist;
+    out.classList.remove('hidden');
+    loadProjects();
+  } catch (e) {
+    msg.className = 'error';
+    msg.textContent = e.message;
+  }
+}
+
+async function loadProjects() {
+  const container = $('projects');
+  try {
+    const rows = await req('/projects');
+    if (!rows.length) {
+      container.innerHTML = '<p class="muted">No projects saved yet.</p>';
+      return;
+    }
+    container.innerHTML = rows.map(p => {
+      const valueText = p.contract_value_inr != null ? ' · INR ' + Number(p.contract_value_inr).toLocaleString('en-IN') : '';
+      return `<div class="item">
+        <b>${esc(p.name)}</b><span class="pill">${esc(p.status)}</span>
+        <div class="muted">${esc(p.customer)} · ${esc(p.sector)} · ${esc(p.location || 'Location not set')}${valueText}</div>
+        <div style="margin-top:8px;max-width:220px"><button class="secondary" type="button" onclick="viewProject(${p.id})">View checklist</button></div>
+        <div id="proj${p.id}"></div>
+      </div>`;
+    }).join('');
+  } catch (e) {
+    container.innerHTML = '<p class="error">' + esc(e.message) + '</p>';
+  }
+}
+
+async function viewProject(id) {
+  const el = $('proj' + id);
+  el.textContent = 'Loading…';
+  try {
+    const p = await req('/projects/' + id);
+    let formatted = p.onboarding_checklist || '{}';
+    try { formatted = JSON.stringify(JSON.parse(formatted), null, 2); } catch (_) {}
+    el.innerHTML = '<div class="draft">' + esc(formatted) + '</div>';
+  } catch (e) {
+    el.innerHTML = '<p class="error">' + esc(e.message) + '</p>';
+  }
+}
+
+$('loginBtn').addEventListener('click', login);
+$('logoutBtn').addEventListener('click', logout);
+$('addLeadBtn').addEventListener('click', addLead);
+$('refreshLeadsBtn').addEventListener('click', loadLeads);
+$('onboardBtn').addEventListener('click', onboard);
+$('refreshProjectsBtn').addEventListener('click', loadProjects);
+$('password').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+
+checkHealth();
+if (token) {
+  fetch('/auth/me', { headers: auth() })
+    .then(async r => {
+      if (r.ok) showApp(await r.json());
+      else logout();
+    })
+    .catch(() => {});
+}
+</script>
+</body>
+</html>
